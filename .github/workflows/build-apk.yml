@@ -1,0 +1,63 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:        # tambem podes carregar em "Run workflow" no separador Actions
+
+permissions:
+  contents: write           # necessario para publicar a Release
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Compilar a app web
+        run: npm run build
+
+      - name: Copiar a app web para o projeto Android
+        run: npx cap sync android
+
+      - name: Compilar o APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Preparar o ficheiro
+        run: cp android/app/build/outputs/apk/release/app-release.apk Cosmo.apk
+
+      - name: Guardar o APK (tambem fica nos Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cosmo-apk
+          path: Cosmo.apk
+
+      - name: Publicar na pagina de Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v1.${{ github.run_number }}" Cosmo.apk \
+            --title "Cosmo v1.${{ github.run_number }}" \
+            --notes "APK do Cosmo. Descarrega o Cosmo.apk no telemovel Android e instala." \
+            --latest

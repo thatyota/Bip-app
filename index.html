@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0b1e" />
+  <title>Cosmo</title>
+</head>
+<body>
+  <main id="app">
+
+    <!-- ===== INTRODUCAO ===== -->
+    <section class="screen" id="scrIntro">
+      <div class="art" id="introArt">
+        <canvas id="introFace" class="oled"></canvas>
+        <img id="introBurger" class="px big" src="/src/assets/food/hamburguer.png" alt="" />
+        <canvas id="introPong" class="spr" data-spr="pong" data-scale="10"></canvas>
+      </div>
+      <h1 id="introTitle"></h1>
+      <p id="introText" class="typed"></p>
+      <div class="dots" id="introDots"><i></i><i></i><i></i></div>
+      <button class="btn b-cyan" id="introNext">PRÓXIMO ▶</button>
+    </section>
+
+    <!-- ===== NOME ===== -->
+    <section class="screen" id="scrName">
+      <canvas id="nameFace" class="oled"></canvas>
+      <h1>COMO ME CHAMO?</h1>
+      <p class="small">Escolhe um nome para o teu Cosmo.</p>
+      <input id="nameInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="COSMO" />
+      <div class="row">
+        <button class="btn b-gray" id="nameCancel">VOLTAR</button>
+        <button class="btn b-green" id="nameOk">OK ▶</button>
+      </div>
+    </section>
+
+    <!-- ===== PRINCIPAL ===== -->
+    <section class="screen" id="scrHome">
+      <header class="top">
+        <button class="icon-btn" id="btnHelp" aria-label="Ajuda"><canvas class="spr" data-spr="help" data-scale="3"></canvas></button>
+        <div class="name" id="homeName">COSMO</div>
+        <span class="dot" id="btDot" title="Bluetooth"></span>
+      </header>
+
+      <div class="meter">
+        <img class="px ico" src="/src/assets/food/hamburguer_s.png" alt="" />
+        <div class="bar" id="hungerBar"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span id="hungerTxt">100%</span>
+      </div>
+
+      <div class="bezel"><div class="screenwrap"><canvas id="faceCanvas" class="oled"></canvas><img id="foodFly" class="px" alt="" /></div></div>
+      <div class="status" id="status">SEM LIGAÇÃO</div>
+
+      <div class="grid">
+        <button class="btn b-cyan" id="btnConnect"><canvas class="spr" data-spr="bluetooth" data-scale="2"></canvas><span id="btnConnectTxt">LIGAR</span></button>
+        <button class="btn b-orange" id="btnFeed"><img class="px ico" src="/src/assets/food/hamburguer_s.png" alt="" /><span>COMER</span></button>
+        <button class="btn b-pink" id="btnPlay"><canvas class="spr" data-spr="pong" data-scale="2"></canvas><span>JOGAR</span></button>
+        <button class="btn b-purple" id="btnFace"><canvas class="spr" data-spr="dice" data-scale="2"></canvas><span>CARA</span></button>
+        <button class="btn b-yellow wide" id="btnName"><canvas class="spr" data-spr="pencil" data-scale="2"></canvas><span>NOME</span></button>
+      </div>
+    </section>
+
+    <!-- ===== PONG ===== -->
+    <section class="screen" id="scrPong">
+      <div class="score"><span id="scoreP">TU 0</span><span id="scoreC">COSMO 0</span></div>
+      <div class="court"><canvas id="pongCanvas"></canvas><div id="pongMsg"></div></div>
+      <div class="status" id="pongNote"></div>
+      <button class="btn b-gray" id="btnQuit">◀ SAIR</button>
+    </section>
+
+    <!-- ===== ESCOLHER COMIDA ===== -->
+    <div class="modal" id="modalFoods">
+      <div class="panel">
+        <h2>O QUE QUERES DAR?</h2>
+        <div class="food-grid" id="foodGrid"></div>
+        <button class="btn b-gray" id="foodsClose">FECHAR</button>
+      </div>
+    </div>
+
+    <!-- ===== ESCOLHER CARA ===== -->
+    <div class="modal" id="modalFaces">
+      <div class="panel">
+        <h2>ESCOLHE A CARA</h2>
+        <div class="face-grid" id="faceGrid"></div>
+        <button class="btn b-gray" id="facesClose">FECHAR</button>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </main>
+  <div class="crt"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

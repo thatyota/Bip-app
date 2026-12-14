@@ -1,0 +1,109 @@
+{
+  "palette": {
+    "w": "#ffffff",
+    "W": "#e6fbff",
+    "k": "#0b0b1e",
+    "r": "#ff4d8d",
+    "R": "#c2185b",
+    "y": "#ffd23f",
+    "o": "#ff9f1c",
+    "O": "#c46a00",
+    "g": "#5be37d",
+    "G": "#2e9e4f",
+    "c": "#3ddcff",
+    "C": "#1c8fb0",
+    "b": "#8d5524",
+    "B": "#5c3510",
+    "p": "#9b5de5",
+    "s": "#8a8fb0"
+  },
+  "sprites": {
+    "burger": [
+      "....oooooo....",
+      "..ooyooooyoo..",
+      ".oooooooooooo.",
+      ".OOOOOOOOOOOO.",
+      "gGgGgGgGgGgGgG",
+      "rrrrrrrrrrrrrr",
+      "yyyyyyyyyyyyyy",
+      "bbbbbbbbbbbbbb",
+      "BBBBBBBBBBBBBB",
+      ".oooooooooooo.",
+      "..OOOOOOOOOO.."
+    ],
+    "bluetooth": [
+      "....k....",
+      "....kk...",
+      "....k.k..",
+      ".k..k..k.",
+      "..k.k.k..",
+      "...kkk...",
+      "....k....",
+      "...kkk...",
+      "..k.k.k..",
+      ".k..k..k.",
+      "....k.k..",
+      "....kk...",
+      "....k...."
+    ],
+    "pong": [
+      "..............",
+      "WW............",
+      "WW............",
+      "WW............",
+      "WW.....yy...WW",
+      "WW.....yy...WW",
+      "............WW",
+      "............WW",
+      "............WW"
+    ],
+    "pencil": [
+      "........rr..",
+      ".......rrrr.",
+      "......ssss..",
+      ".....oooo...",
+      "....oooo....",
+      "...oooo.....",
+      "..oooo......",
+      ".bboo.......",
+      ".bbb........",
+      "kbb.........",
+      "kk.........."
+    ],
+    "dice": [
+      ".wwwwwwwwww.",
+      "wwwwwwwwwwww",
+      "wwkkwwwwkkww",
+      "wwkkwwwwkkww",
+      "wwwwwwwwwwww",
+      "wwwwwkkwwwww",
+      "wwwwwkkwwwww",
+      "wwwwwwwwwwww",
+      "wwkkwwwwkkww",
+      "wwkkwwwwkkww",
+      "wwwwwwwwwwww",
+      ".wwwwwwwwww."
+    ],
+    "heart": [
+      ".rrr.rrr.",
+      "rwrrrrrrr",
+      "rrrrrrrrr",
+      "rrrrrrrrr",
+      ".rrrrrrr.",
+      "..rrrrr..",
+      "...rrr...",
+      "....r...."
+    ],
+    "help": [
+      "..cccc..",
+      ".cc..cc.",
+      ".cc..cc.",
+      "....cc..",
+      "...cc...",
+      "...cc...",
+      "........",
+      "...cc...",
+      "...cc..."
+    ]
+  }
+}

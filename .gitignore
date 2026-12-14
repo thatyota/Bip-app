@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+# Android (o resto ja vem do android/.gitignore)
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/

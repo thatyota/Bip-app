@@ -1,0 +1,16 @@
+{
+  "appId": "pt.cosmo.app",
+  "appName": "Cosmo",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#0b0b1e" },
+  "plugins": {
+    "BluetoothLe": {
+      "displayStrings": {
+        "scanning": "A procurar o Cosmo...",
+        "cancel": "Cancelar",
+        "availableDevices": "Dispositivos disponiveis",
+        "noDeviceFound": "Cosmo nao encontrado"
+      }
+    }
+  }
+}

@@ -8,7 +8,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // o GitHub Actions define VERSION_CODE (numero da execucao) para cada atualizacao ser "mais nova"
-        versionCode (System.getenv('VERSION_CODE') ?: '1').toInteger()
+        versionCode = (System.getenv('VERSION_CODE') ?: '1').toInteger()
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

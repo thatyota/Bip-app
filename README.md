@@ -1,6 +1,6 @@
-# 🤖 Cosmo App
+# 🤖 Bip App
 
-A retro Android app for your little desk robot **Cosmo**. Connect over Bluetooth, feed him, give him a name, pick his face, and play **Pong** against him.
+A retro Android app for your little keychain robot **Bip**. Connect over Bluetooth, feed him, give him a name, pick his face, and play **Pong** against him.
 
 Free forever: GitHub Actions compiles the APK automatically and you install it straight on your phone.
 
@@ -31,7 +31,7 @@ Free forever: GitHub Actions compiles the APK automatically and you install it s
 
 ---
 
-## 😊 The faces of Cosmo
+## 😊 The faces of Bip
 
 Cosmo has 17 faces. Pick one in the app or let **Random mode** cycle through them.
 

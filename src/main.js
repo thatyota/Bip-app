@@ -209,7 +209,7 @@ homeView.noFood = true; // a comida que cai e o sprite pixel art, nao o quadrado
 function buildFoods() {
   const grid = $('foodGrid');
   grid.innerHTML = '';
-  FOODS.forEach((f) => {
+  FOODS.forEach((f, i) => {
     const b = document.createElement('button');
     b.className = 'food-opt';
     b.innerHTML = '<span class="pic"><img alt=""></span><span></span>';
@@ -217,7 +217,7 @@ function buildFoods() {
     img.src = f.src;
     img.addEventListener('load', () => { img.style.width = img.naturalWidth * 2 + 'px'; });
     b.lastChild.textContent = f.label;
-    b.addEventListener('click', () => feedWith(f));
+    b.addEventListener('click', () => feedWith(f, i));
     grid.appendChild(b);
   });
 }
@@ -256,11 +256,11 @@ function flyFood(f) {
   if (el.complete && el.naturalWidth) go(); else el.onload = go;
 }
 
-function feedWith(f) {
+function feedWith(f, i = 0) {
   closeFoods();
   homeView.play('feed');
   flyFood(f);
-  cosmo.send('FEED');
+  cosmo.send('FEED:' + i);   // o firmware desenha a comida certa no OLED
   hunger = 100;
   store.set('hunger', hunger);
   renderHunger();

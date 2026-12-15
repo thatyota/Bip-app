@@ -90,8 +90,8 @@ h2 { font-size: 12px; color: var(--cyan); text-shadow: 2px 2px 0 #0a4a5c; margin
 }
 
 /* ---- introducao ---- */
-.art { height: 150px; display: flex; align-items: center; justify-content: center; }
-.art > canvas, .art > img { display: none; }
+.art { height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.art > canvas:not(.show), .art > img:not(.show) { display: none; }
 .art > .show { display: block; }
 #introFace, #nameFace { width: 256px; height: 128px; }
 .typed { min-height: 8.5em; font-size: 10px; line-height: 2; color: var(--ink); max-width: 330px; }

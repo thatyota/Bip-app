@@ -1,96 +1,159 @@
-# Cosmo (app Android)
+# 🤖 Bip App
 
-App retro para o teu Cosmo (ESP32-C3 + OLED). Fala com ele por Bluetooth: dás-lhe de comer, o nome, escolhes a cara e jogas Pong contra ele.
+A retro Android app for your little keychain robot **Bip**. Connect over Bluetooth, feed him, give him a name, pick his face, and play **Pong** against him.
 
-Tudo grátis: o GitHub compila o APK sozinho e tu descarregas pelo telemóvel.
+Free forever: GitHub Actions compiles the APK automatically and you install it straight on your phone.
 
----
+> 🍏 **Android only!** This app uses Web Bluetooth, which Apple doesn't support — **it does not work on iPhone/iOS**.
 
-## Parte 1 — Pôr no GitHub (uma vez)
-
-1. Cria uma conta grátis em **github.com** (se ainda não tens).
-2. Carrega no **+** (canto superior direito) → **New repository**.
-   - Nome: `cosmo`
-   - Escolhe **Public** (repositórios públicos têm compilações grátis)
-   - Não marques nada em "Add a README"
-   - **Create repository**
-3. Na página nova, carrega em **uploading an existing file**.
-4. Descompacta o `cosmo-app.zip` e **arrasta o CONTEÚDO da pasta** (não a pasta em si) para a página. Tem de ir tudo, incluindo a pasta escondida `.github`:
-   - Mac: abre a pasta e carrega em `Cmd + Shift + .` para ver ficheiros escondidos.
-   - Windows: no Explorador, **Ver → Mostrar → Itens ocultos**.
-   - Espera que todos os ficheiros fiquem listados (são cerca de 80) e carrega em **Commit changes**.
-5. Se a pasta `.github` não tiver subido: **Add file → Create new file**, escreve o nome `.github/workflows/build-apk.yml` (as barras criam as pastas) e cola lá o conteúdo do ficheiro com o mesmo nome do zip. **Commit changes**.
-
-## Parte 2 — Esperar pela compilação
-
-1. Abre o separador **Actions** do repositório. Se aparecer um botão verde de ativar, carrega nele.
-2. Vais ver uma execução chamada **Compilar APK** a correr (círculo amarelo). A primeira demora uns 5 a 10 minutos.
-3. Quando ficar com ✔ verde, o APK está pronto.
-   - Ficou a vermelho ✘? Abre essa execução, copia o texto do erro e manda-o a quem te ajudou.
-
-## Parte 3 — Instalar no telemóvel
-
-1. Na página principal do repositório, à direita, carrega em **Releases** → **Cosmo v1.1** → **Cosmo.apk**.
-2. **O link fixo (o que vais pôr no QR code)** é este, trocando `TEU-USER` pelo teu nome de utilizador do GitHub:
-
-   `https://github.com/TEU-USER/cosmo/releases/latest/download/Cosmo.apk`
-
-   Abre este link no Chrome do Android e o download começa logo.
-3. Abre o ficheiro descarregado. O Android vai pedir para **permitir instalar apps desconhecidas** a partir do Chrome: aceita (só é preciso uma vez).
-4. Se aparecer o aviso do Google Play Protect ("app não verificada"), carrega em **Mais detalhes → Instalar mesmo assim**. É normal: a app não está na Play Store.
-5. Abre o **Cosmo**. Na primeira vez pede permissão de Bluetooth. Aceita.
-
-## QR code
-
-Pega no link da Parte 3 e cola-o num gerador de QR grátis (por exemplo qr-code-generator.com ou qrcode-monkey.com). Quem ler o QR descarrega o APK diretamente.
-
-## Atualizar a app
-
-Mudaste alguma coisa nos ficheiros? Edita-os no GitHub (ou carrega-os de novo) e faz **Commit**. O GitHub compila uma versão nova e o link da Parte 3 passa a dar sempre a mais recente. Instala por cima da antiga: os dados ficam.
+![Bip](docs/screenshots/bip.png)
 
 ---
 
-## Bluetooth: se não encontrar o Cosmo
+## ✨ Features
 
-- Liga o Cosmo e confirma que está com o firmware novo (`firmware/cosmo_ble/cosmo_ble.ino`).
-- Liga o Bluetooth do telemóvel.
-- **Android 11 ou mais antigo:** o Android exige também a **Localização (GPS) ligada** para procurar dispositivos Bluetooth. Não é a app a seguir-te, é uma regra do Android.
-- Se negaste a permissão sem querer: Definições → Apps → Cosmo → Permissões → ativa "Dispositivos próximos" (ou "Localização").
+| Feature | What it does |
+| --- | --- |
+| 🍔 **Feeding** | Menu with 9 pixel-art foods (water, burger, bread, pizza, lasagna, tiramisu, fries, coffee, chocolate). |
+| 😊 **17 animated faces** | Happy, sleeping, thinking, detective, Tetris, yawning, dizzy, crying, surprised, music, idea, confused, kawaii and more — all animated on screen. |
+| 🏓 **Pong** | Play Pong against Bip over Bluetooth. |
+| 📛 **Name him** | Give Bip a name (up to 14 letters) and he remembers it. |
+| 🕐 **Hunger system** | Bip gets hungry over time — feed him to reset it. |
+| 📱 **Zero-store install** | Download the APK directly from GitHub Releases. Updates install over the old app — your data stays. |
 
-## Firmware
+---
 
-O ficheiro `firmware/cosmo_ble/cosmo_ble.ino` é o teu, com estas correções (carrega-o outra vez para o ESP32):
+## 📸 Screenshots
 
-- A memória estava aberta só para leitura, por isso o **nome, a cara escolhida e a fome nunca ficavam guardados**. Corrigido.
-- A fome agora guarda-se de 10 em 10% e sobrevive a reinícios (desligado, o Cosmo não tem fome).
-- O nome tem no máximo 14 letras.
-- A mensagem de arranque era cortada pelo Bluetooth (limite de 20 bytes). Passou a ir em três mensagens curtas.
+> Take screenshots of the app and drop them in `docs/screenshots/`.
 
-## Notas
+| Home | Feed menu | Pong |
+| --- | --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Feed](docs/screenshots/feed.png) | ![Pong](docs/screenshots/pong.png) |
 
-- O repositório é público: qualquer pessoa pode ver o código.
-- O APK é assinado com uma chave que está no repositório, de propósito, para as atualizações instalarem por cima. Serve para uso pessoal; para a Play Store seria preciso outra chave.
-- iPhone: esta app é só para Android.
+---
 
-## Comidas
+## 😊 The faces of Bip
 
-O botão COMER abre um menu com 9 opções (água, hambúrguer, pão, pizza, lasanha, tiramisú, batatas, café e chocolate). Os desenhos estão em `src/assets/food/` e a lista em `src/foods.js`. Qualquer uma que escolhas mata a fome do Cosmo: ao Cosmo chega só o comando de comer, por isso o ecrã dele mastiga sempre da mesma maneira.
+Bip has 17 faces. Pick one in the app or let **Random mode** cycle through them.
 
-## Caras novas (FACE:6 a FACE:16)
+| # | Face | What it does |
+| --- | --- | --- |
+| 0 | HAPPY | Default cheerful face |
+| 6 | SLEEP | Closed eyes, big and small Z's floating up |
+| 7 | THINK | Raised eyebrow and a comic thought cloud |
+| 8 | DETECTIVE | Detective hat, monocle with chain, looks around |
+| 9 | TETRIS | Eyes roll up and he plays Tetris alone until he wins (5 lines) or loses; happy or sad at the end |
+| 10 | YAWN | Eyes close, mouth in "O", a tear rolls down |
+| 11 | DIZZY | Spiral eyes and spinning stars |
+| 12 | CRY | Shaky eyes, tears and a puddle on the floor |
+| 13 | SURPRISE | Huge eyes, eyebrows up and a blinking "!" |
+| 14 | MUSIC | Puts on headphones or wired earphones (random) and dances |
+| 15 | IDEA | A lightbulb with rays lights up above his head |
+| 16 | CONFUSED | One small eye, one big eye, tilted head, wobbling |
 
-| n | Cara | O que faz |
-|---|------|-----------|
-| 6 | DORMIR | olhos fechados em "_", Z grandes e pequenos a subir |
-| 7 | PENSAR | sobrancelha levantada e nuvem de banda desenhada |
-| 8 | CURIOSO | chapéu de detetive, monóculo com corrente, olha à volta |
-| 9 | TETRIS | os olhos sobem para o topo e ele joga Tetris sozinho até ganhar (5 linhas) ou perder; no fim fica feliz ou triste |
-| 10 | BOCEJO | olhos fecham, boca em "O", lágrima |
-| 11 | TONTO | olhos em espiral e estrelas a rodar |
-| 12 | CHORAR | olhos a tremer, lágrimas e poça no chão |
-| 13 | SURPRESA | olhos enormes, sobrancelhas no alto e "!" a piscar |
-| 14 | MUSICA | põe auscultadores ou fones com fio (à sorte) e dança |
-| 15 | IDEIA | acende-se uma lâmpada com raios |
-| 16 | CONFUSO | um olho pequeno e outro grande, com o topo inclinado, a balançar |
+![Faces](docs/screenshots/faces.png)
 
-Todas aparecem também em modo **Aleatória**, de vez em quando, juntamente com a cara kawaii.
-**Atenção:** é preciso carregar o `cosmo_ble.ino` novo no ESP32 para estas caras aparecerem no OLED.
+### 🍔 The food menu
+
+The **EAT** button opens a menu with 9 pixel-art foods. The drawings live in `src/assets/food/` and the list in `src/foods.js`.
+
+| Water | Burger | Bread | Pizza | Lasagna | Tiramisu | Fries | Coffee | Chocolate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 🚰 | 🍔 | 🍞 | 🍕 | 🍝 | 🍰 | 🍟 | ☕ | 🍫 |
+
+---
+
+## 📲 Download & install the app
+
+### Part 1 — Set up GitHub (one time)
+
+1. Create a free account at [github.com](https://github.com).
+2. Click **+** (top right) → **New repository**.
+
+- Name: `bip`
+- Choose **Public** (public repos get free CI builds)
+- Do **not** check "Add a README"
+- **Create repository**
+
+3. On the new page, click **uploading an existing file**.
+4. Unzip `bip-app.zip` and **drag the CONTENTS of the folder** (not the folder itself) into the page. Everything must go up, including the hidden `.github` folder:
+
+- Mac: open the folder and press `Cmd + Shift + .` to show hidden files.
+- Windows: in Explorer, **View → Show → Hidden items**.
+- Wait until all ~80 files are listed and click **Commit changes**.
+
+5. If the `.github` folder didn't upload: **Add file → Create new file**, type the name `.github/workflows/build-apk.yml` (the slashes create the folders) and paste the contents of the file with the same name from the zip. **Commit changes**.
+
+### Part 2 — Wait for the build
+
+1. Open the **Actions** tab of the repo. If a green enable button appears, click it.
+2. You'll see a run called **Compilar APK** (yellow circle). The first build takes 5–10 minutes.
+3. When it turns ✔ green, the APK is ready.
+
+- Red ✘? Open that run, copy the error text and ask whoever is helping you.
+
+### Part 3 — Install on your phone
+
+1. On the repo's main page, click **Releases** on the right → open the **latest release** → download the `.apk` file.
+2. **The fixed link (the one to put in your QR code)** is this, replacing `YOUR-USER` with your GitHub username:
+
+`https://github.com/YOUR-USER/bip/releases/latest/download/Bip.apk`
+
+Open this link in Chrome on Android and the download starts right away.
+
+3. Open the downloaded file. Android will ask to **allow installing unknown apps** from Chrome — accept (only needed once).
+4. If Google Play Protect warns ("app not verified"), tap **More details → Install anyway**. This is normal — the app isn't on the Play Store.
+5. Open **Bip**. On first launch it asks for Bluetooth permission. Accept.
+
+## 🧷 QR code
+
+Take the link from Part 3 and paste it into any free QR generator (e.g. qr-code-generator.com or qrcode-monkey.com). Anyone who scans the QR downloads the APK directly.
+
+## 🔄 Updating the app
+
+Changed something in the files? Edit them on GitHub (or upload them again) and **Commit**. GitHub builds a new version and the Part 3 link always serves the latest. Install over the old app — your data stays.
+
+---
+
+## 🔵 Bluetooth: if the app can't find Bip
+
+- Power on Bip and make sure he's in pairing mode.
+- Turn on Bluetooth on your phone.
+- **Android 11 or older:** Android also requires **Location (GPS) enabled** to search for Bluetooth devices. Not the app tracking you — it's an Android rule.
+- If you denied a permission by accident: Settings → Apps → Bip → Permissions → enable "Nearby devices" (or "Location").
+
+---
+
+## 🛠 Tech stack
+
+- Web-based mobile app (HTML/CSS/JS) wrapped with [Capacitor](https://capacitorjs.com/) for Android
+- Bluetooth LE communication with the robot
+- Built automatically by **GitHub Actions**
+
+## 📁 Project structure
+
+```javascript
+bip/
+├── .github/workflows/build-apk.yml   # GitHub Actions: builds the APK
+├── index.html                        # App screens & layout
+├── src/
+│   ├── main.js                       # Navigation, food menu, Bluetooth bridge
+│   ├── face.js                       # Animated faces (eat, win, lose, random)
+│   ├── foods.js                      # Food list
+│   ├── style.css                     # Retro pixel style
+│   └── assets/food/                  # Pixel-art food PNGs
+└── README.md
+```
+
+---
+
+## ⚠️ Notes
+
+- **This app is Android-only.** It uses the Web Bluetooth API, which Apple does not support on iOS — it will not work on iPhone, even if you manage to install it.
+- The repo is public: anyone can see the code.
+- The APK is signed with a key that lives in the repo on purpose, so updates install over old versions. Fine for personal use; the Play Store would need a different key.
+
+---
+
+Made with ❤️ for little robots everywhere.

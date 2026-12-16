@@ -195,3 +195,16 @@ img.px.ico { height: 20px; width: auto; }
 .food-opt .pic { height: 66px; width: 100%; display: flex; align-items: center; justify-content: center; }
 .food-opt img { max-width: 100%; max-height: 66px; width: auto; height: auto; image-rendering: pixelated; }
 .food-opt:active { box-shadow: 0 0 0 3px var(--yellow); transform: translateY(2px); }
+
+/* ---- musica: faixa que esta a tocar ---- */
+.music-line {
+  display: none;
+  margin: 4px 14px 0;
+  font-size: 8px;
+  color: var(--pink);
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music-line.on { display: block; }

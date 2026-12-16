@@ -7,6 +7,7 @@ import { FaceView, renderFace } from './face.js';
 import { cosmo } from './ble.js';
 import { createPong } from './pong.js';
 import { FOODS } from './foods.js';
+import { startMusicWatch } from './music.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -54,7 +55,7 @@ function toast(text, ms = 2400) {
 
 // ---------- introducao ----------
 const SLIDES = [
-  { title: 'OLÁ! EU SOU O COSMO', art: 'introFace',
+  { title: 'OLÁ! EU SOU O Bip', art: 'introFace',
     text: 'Sou uma criatura digital que vive num ecrã pequenino. Tenho olhos, emoções e... muita fome!' },
   { title: 'CUIDA DE MIM', art: 'introBurger',
     text: 'Dá-me de comer, muda-me a cara e faz-me festinhas no sensor de toque. Se te esqueceres de mim, fico triste.' },
@@ -190,7 +191,7 @@ function friendlyError(e) {
   if (m.includes('cancel') || m.includes('user')) return 'CANCELADO';
   if (m.includes('permission') || m.includes('denied')) return 'PRECISO DA PERMISSÃO DE BLUETOOTH';
   if (m.includes('not enabled') || m.includes('disabled') || m.includes('powered')) return 'LIGA O BLUETOOTH DO TELEMÓVEL';
-  if (m.includes('timeout') || m.includes('not found') || m.includes('no device')) return 'COSMO NÃO ENCONTRADO. ESTÁ LIGADO?';
+  if (m.includes('timeout') || m.includes('not found') || m.includes('no device')) return 'Bip NÃO ENCONTRADO. ESTÁ LIGADO?';
   return 'FALHOU: ' + m.slice(0, 40).toUpperCase();
 }
 
@@ -277,7 +278,7 @@ $('faceCanvas').addEventListener('click', () => homeView.boop());
 let synced = { name: false, face: false };
 
 cosmo.onState = (s) => {
-  if (s === 'on') synced = { name: false, face: false };
+  if (s === 'on') { synced = { name: false, face: false }; startMusicWatch(); }
   renderBle();
 };
 

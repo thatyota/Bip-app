@@ -12,6 +12,7 @@
     "@capacitor/android": "^8.7.1",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.7.1",
+    "@capacitor/local-notifications": "^8.3.1",
     "@fontsource/press-start-2p": "^5.3.1"
   },
   "devDependencies": {

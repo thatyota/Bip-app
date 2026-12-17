@@ -8,6 +8,7 @@ import { cosmo } from './ble.js';
 import { createPong } from './pong.js';
 import { FOODS } from './foods.js';
 import { startMusicWatch } from './music.js';
+import { startWater, syncWater } from './water.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -278,7 +279,7 @@ $('faceCanvas').addEventListener('click', () => homeView.boop());
 let synced = { name: false, face: false };
 
 cosmo.onState = (s) => {
-  if (s === 'on') { synced = { name: false, face: false }; startMusicWatch(); }
+  if (s === 'on') { synced = { name: false, face: false }; startMusicWatch(); syncWater(); }
   renderBle();
 };
 
@@ -342,6 +343,7 @@ const FACES = [
   { sel: 14, label: 'MUSICA', expr: 'music' },
   { sel: 15, label: 'IDEIA', expr: 'idea' },
   { sel: 16, label: 'CONFUSO', expr: 'confused' },
+  { sel: 17, label: 'RAGE', expr: 'rage' },
 ];
 
 function buildFaces() {
@@ -441,5 +443,6 @@ if (!store.get('introDone')) startIntro(false);
 else if (!name) showName();
 else goHome();
 
-setTimeout(() => { if (store.get('cosmoDevice')) cosmo.autoConnect(); }, 700);
+startWater({ toast, onThirsty: (t) => { homeView.thirsty = t; } });
 
+setTimeout(() => { if (store.get('cosmoDevice')) cosmo.autoConnect(); }, 700);

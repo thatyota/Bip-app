@@ -1,5 +1,6 @@
 // A cara do Cosmo no telemovel: port do desenho do firmware (OLED 128x64)
 import { Oled, UPPER, LOWER } from './oled.js';
+import { rageFace } from './rage.js';
 
 const eyeW = 28;
 const eyeH = 30;
@@ -8,13 +9,13 @@ const gap = 16;
 const CY = 40;
 const CORNERS = [[-24, -9], [24, -9], [-24, 8], [24, 8]];
 
-const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 4500, dizzy: 5000, cry: 5500, surprise: 3500, music: 12000, idea: 4500, confused: 7000 };
-const RAND_KINDS = ['sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused'];
+const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 4500, dizzy: 5000, cry: 5500, surprise: 3500, music: 12000, idea: 4500, confused: 7000, rage: 5000 };
+const RAND_KINDS = ['sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
 // instante (ms) mostrado nas miniaturas do menu
-const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 3500, surprise: 700, music: 3000, idea: 1800, confused: 1500 };
+const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 3500, surprise: 700, music: 3000, idea: 1800, confused: 1500, rage: 2600 };
 export const ANIM_MS = { feed: 2600, victory: 3400, defeat: 3200 };
 // FACE:n do firmware -> expressao
-export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused'];
+export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
 // MOOD:n do firmware -> expressao
 export const FACE_BY_MOOD = ['normal', 'kawaii', 'sad', 'angry', 'love', 'hungry'];
 
@@ -177,6 +178,7 @@ export class FaceView {
     this.nextLook = 0; this.nextBlink = 0; this.blinkAt = -1;
     this.lastCorner = -1;
     this.mood = 0;
+    this.thirsty = false; // passou 1h sem beber agua
     this.faceSel = 0;
     this.anim = null;
     this.kp = 0; this.kState = 'none'; this.kHoldUntil = 0; this.nextKawaii = 0;
@@ -205,6 +207,7 @@ export class FaceView {
 
   expr() {
     if (this.fixed) return this.fixed;
+    if (this.thirsty) return 'sad';
     if (this.faceSel > 0) return FACE_BY_SEL[this.faceSel];
     if (this.rnd) return this.rnd.kind;
     return FACE_BY_MOOD[this.mood] || 'normal';
@@ -266,12 +269,12 @@ export class FaceView {
     this.posY += (this.ty - this.posY) * k;
 
     // cara kawaii aleatoria (so com cara "aleatoria" e humor normal)
-    const free = !this.anim && this.faceSel === 0 && (FACE_BY_MOOD[this.mood] === 'normal');
+    const free = !this.anim && !this.thirsty && this.faceSel === 0 && (FACE_BY_MOOD[this.mood] === 'normal');
     if (this.kState === 'none' && !this.rnd && free && now >= this.nextKawaii && this.blinkAt < 0) {
       const r = Math.random() * 100;
       if (r < 40) this.kState = 'in';
       else {
-        const kind = RAND_KINDS[Math.min(10, Math.floor((r - 40) / 5))];
+        const kind = RAND_KINDS[Math.min(11, Math.floor((r - 40) / 5))];
         this.rnd = { kind, t0: now, dur: EXPR_DUR[kind] };
         this.musicVar = Math.random() < 0.5 ? 0 : 1;
         this.tx = 0; this.ty = 0;
@@ -364,6 +367,9 @@ export class FaceView {
         break;
       case 'confused':
         this.confusedFace(now, el);
+        break;
+      case 'rage':
+        rageFace(this.o, now, el);
         break;
       case 'kawaii':
         this.kawaii(1, 0);

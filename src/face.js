@@ -1,6 +1,5 @@
 // A cara do Cosmo no telemovel: port do desenho do firmware (OLED 128x64)
 import { Oled, UPPER, LOWER } from './oled.js';
-import { rageFace } from './rage.js';
 
 const eyeW = 28;
 const eyeH = 30;
@@ -27,6 +26,59 @@ const easeOutBack = (t) => {
   return 1 + c3 * u * u * u + c1 * u * u;
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
+
+// ---------- RAGE (FACE:17): os olhos sobem, descem com chamas altas e ficam com chamas normais (igual ao firmware) ----------
+const RAGE_H = 26;
+const RAGE_TOPO = 20;
+const RAGE_MEIO = 44;
+const RAGE_PESO = [1, 0.85, 0.7, 0.55];   // chamas mais altas por fora
+
+function rageFlames(o, x, top, fh, leftEye, now) {
+  for (let i = 0; i < 4; i++) {
+    const w = RAGE_PESO[leftEye ? i : 3 - i];
+    const flick = 0.8 + 0.2 * Math.sin(now / 70 + i * 1.9 + (leftEye ? 0 : 2.5));
+    let h = Math.round(fh * w * flick);
+    if (h < 2) continue;
+    h = Math.min(h, top);
+    const fx = x + i * 7;
+    const tip = fx + 3 + Math.round(2 * Math.sin(now / 110 + i * 2.3));
+    o.tri(fx, top + 1, fx + 7, top + 1, tip, top - h);
+    if (h >= 9) {
+      o.color(0);
+      o.tri(fx + 2, top + 1, fx + 5, top + 1, tip, top + 1 - Math.floor(h / 3));
+      o.color(1);
+    }
+  }
+}
+
+function rageFace(o, now, el) {
+  let c;
+  let fh = 0;
+  if (el < 500) {                                    // 1) sobem
+    c = 40 + (RAGE_TOPO - 40) * smooth(el / 500);
+  } else if (el < 1500) {                            // 2) descem, chamas altas
+    const p = (el - 500) / 1000;
+    c = RAGE_TOPO + (RAGE_MEIO - RAGE_TOPO) * smooth(p);
+    fh = 24 * smooth(p * 2);
+  } else {                                           // 3) chamas diminuem
+    c = RAGE_MEIO;
+    fh = 24 - 14 * smooth((el - 1500) / 700);
+  }
+  const sh = el > 1500 ? Math.round(Math.sin(now / 35)) : 0;   // treme de raiva
+  const y = Math.round(c) - RAGE_H / 2;
+  const lx = 64 - gap / 2 - eyeW + sh;
+  const rx = 64 + gap / 2 + sh;
+  o.color(1);
+  o.rbox(lx, y, eyeW, RAGE_H, eyeR);
+  o.rbox(rx, y, eyeW, RAGE_H, eyeR);
+  if (fh > 0) {
+    o.box(lx, y, eyeW, eyeR);                        // topo direito, base das chamas
+    o.box(rx, y, eyeW, eyeR);
+    rageFlames(o, lx, y, fh, true, now);
+    rageFlames(o, rx, y, fh, false, now);
+  }
+}
+
 
 
 // ---------- Tetris (o Cosmo joga sozinho; igual ao firmware) ----------

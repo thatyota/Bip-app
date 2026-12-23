@@ -332,6 +332,7 @@ cosmo.onMessage = (cmd, val) => {
 
 // ---------- escolher cara ----------
 const FACES = [
+  { sel: 18, label: 'MINHA MÚSICA', expr: 'track' },   // mostra no Cosmo a musica que estas a ouvir
   { sel: 1, label: 'NORMAL', expr: 'normal' },
   { sel: 2, label: 'KAWAII', expr: 'kawaii' },
   { sel: 3, label: 'AMOR', expr: 'cupid' },
@@ -349,7 +350,6 @@ const FACES = [
   { sel: 15, label: 'IDEIA', expr: 'idea' },
   { sel: 16, label: 'CONFUSO', expr: 'confused' },
   { sel: 17, label: 'RAGE', expr: 'rage' },
-  { sel: 18, label: 'A OUVIR', expr: 'track' },
   { sel: 19, label: 'CARRO', expr: 'car' },
 ];
 

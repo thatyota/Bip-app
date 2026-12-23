@@ -433,7 +433,8 @@ $('btnQuit').addEventListener('click', () => {
 // ---------- botao "voltar" do Android ----------
 if (Capacitor.isNativePlatform()) {
   App.addListener('backButton', () => {
-    if ($('modalFoods').classList.contains('open')) closeFoods();
+    if (cosmo.cancelPick) cosmo.cancelPick();
+    else if ($('modalFoods').classList.contains('open')) closeFoods();
     else if ($('modalFaces').classList.contains('open')) closeFaces();
     else if (current === 'scrPong') { pong.quit(); goHome(); }
     else if (current === 'scrName' && name) goHome();

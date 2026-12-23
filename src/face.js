@@ -8,13 +8,13 @@ const gap = 16;
 const CY = 40;
 const CORNERS = [[-24, -9], [24, -9], [-24, 8], [24, 8]];
 
-const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 4500, dizzy: 5000, cry: 10500, surprise: 3500, music: 12000, idea: 4500, confused: 7000, rage: 5000 };
+const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 5000, dizzy: 5000, cry: 10500, surprise: 5000, music: 12000, idea: 5500, confused: 7000, rage: 7000 };
 const RAND_KINDS = ['sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
 // instante (ms) mostrado nas miniaturas do menu
-const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 1500, surprise: 700, music: 3000, idea: 1800, confused: 1500, rage: 2600 };
+const THUMB_EL = { car: 3300, think: 2500, tetris: 5000, yawn: 2800, cupid: 2800, puppy: 3000, dizzy: 1500, cry: 1500, surprise: 2500, music: 3000, idea: 4200, confused: 1500, rage: 4500 };
 export const ANIM_MS = { feed: 2600, victory: 3400, defeat: 3200 };
 // FACE:n do firmware -> expressao
-export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage', 'track'];
+export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'cupid', 'angry', 'puppy', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage', 'track', 'car'];
 // MOOD:n do firmware -> expressao
 export const FACE_BY_MOOD = ['normal', 'kawaii', 'sad', 'angry', 'love', 'hungry'];
 
@@ -27,59 +27,100 @@ const easeOutBack = (t) => {
 };
 const rnd = (a, b) => a + Math.random() * (b - a);
 
-// ---------- RAGE (FACE:17): os olhos sobem, descem com chamas altas e ficam com chamas normais (igual ao firmware) ----------
-const RAGE_H = 26;
-const RAGE_TOPO = 20;
-const RAGE_MEIO = 44;
-const RAGE_PESO = [1, 0.85, 0.7, 0.55];   // chamas mais altas por fora
+// ---------- RAGE (FACE:17): explosao de fogo, abre um buraco e so os olhos ficam a arder (igual ao firmware) ----------
+const RAGE_Y = 32;
 
-function rageFlames(o, x, top, fh, leftEye, now) {
-  for (let i = 0; i < 4; i++) {
-    const w = RAGE_PESO[leftEye ? i : 3 - i];
-    const flick = 0.8 + 0.2 * Math.sin(now / 70 + i * 1.9 + (leftEye ? 0 : 2.5));
-    let h = Math.round(fh * w * flick);
-    if (h < 2) continue;
-    h = Math.min(h, top);
-    const fx = x + i * 7;
-    const tip = fx + 3 + Math.round(2 * Math.sin(now / 110 + i * 2.3));
-    o.tri(fx, top + 1, fx + 7, top + 1, tip, top - h);
-    if (h >= 9) {
-      o.color(0);
-      o.tri(fx + 2, top + 1, fx + 5, top + 1, tip, top + 1 - Math.floor(h / 3));
-      o.color(1);
+function rageInEye(x, y, ex, leftEye, grow) {
+  const w = eyeW + 2 * grow, h = 26 + 2 * grow, r = eyeR + grow;
+  const px = x - (ex - grow), py = y - (RAGE_Y - grow);
+  if (px < 0 || py < 0 || px >= w || py >= h) return false;
+  const dx = Math.max(r - px, px - (w - 1 - r), 0);
+  const dy = Math.max(r - py, py - (h - 1 - r), 0);
+  if (dx * dx + dy * dy > r * r) return false;
+  if (grow === 0) { // sobrancelha zangada
+    const bx = leftEye ? px : eyeW - 1 - px;
+    if ((y - RAGE_Y + 1) * 27 < bx * 12) return false;
+  }
+  return true;
+}
+
+function rageEyes(o, sh, color) {
+  const lx = 64 - gap / 2 - eyeW + sh, rx = 64 + gap / 2 + sh;
+  o.color(color);
+  for (let y = RAGE_Y; y < RAGE_Y + 26; y++) {
+    for (let i = 0; i < eyeW; i++) {
+      if (rageInEye(lx + i, y, lx, true, 0)) o.px(lx + i, y);
+      if (rageInEye(rx + i, y, rx, false, 0)) o.px(rx + i, y);
+    }
+  }
+  o.color(1);
+}
+
+function rageBlast(o, el, R, r) {
+  o.color(1);
+  for (let y = 0; y < 64; y++) {
+    for (let x = 0; x < 128; x++) {
+      const dx = x - 64, dy = (y - 38) * 1.3;
+      const d = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+      const wob = 7 * Math.sin(a * 9 + el / 90) + 5 * Math.sin(a * 5 - el / 70);
+      if (d >= R + wob || d <= r + wob - 8) continue;
+      if (d < R + wob - 6 && Math.sin(d / 4 - el / 80 + Math.sin(a * 6) * 2) > 0.82) continue;
+      o.px(x, y);
     }
   }
 }
 
-function rageFace(o, now, el) {
-  let c;
-  let fh = 0;
-  if (el < 500) {                                    // 1) sobem
-    c = 40 + (RAGE_TOPO - 40) * smooth(el / 500);
-  } else if (el < 1500) {                            // 2) descem, chamas altas
-    const p = (el - 500) / 1000;
-    c = RAGE_TOPO + (RAGE_MEIO - RAGE_TOPO) * smooth(p);
-    fh = 24 * smooth(p * 2);
-  } else {                                           // 3) chamas diminuem
-    c = RAGE_MEIO;
-    fh = 24 - 14 * smooth((el - 1500) / 700);
+function rageAura(o, el, sh, k) {
+  const lx = 64 - gap / 2 - eyeW + sh, rx = 64 + gap / 2 + sh;
+  const spacing = 28 / 5, wd = spacing * 0.95;
+  const ups = Math.min(20, Math.ceil(20 * k));
+  for (let x = lx - 6; x <= rx + eyeW + 5; x++) {
+    const s = Math.floor(x / 28) & 1;
+    const col = x % 28;
+    const on = [], grow = [];
+    for (let up = 0; up < ups; up++) {
+      const fl = 1 - up / (20 * k + 0.01);
+      const t = el + up * 25;
+      let best = 0;
+      for (let j = -1; j < 6; j++) {
+        const c = (j + 0.5) * spacing + 2 * Math.sin(t / (210 + j * 31) + j * 1.7 + s);
+        const d = Math.abs(col - c);
+        if (d >= wd) continue;
+        const a = 0.5 + 0.5 * Math.sin(t / (95 + j * 17) + j * 2.1 + s);
+        const b = 0.5 + 0.5 * Math.sin(t / (41 + j * 9) + j * 1.3);
+        const g = 1 - d / wd;
+        best = Math.max(best, (0.45 + 0.4 * a + 0.15 * b) * g * (0.4 + 0.6 * g));
+      }
+      on[up] = fl > 0 && best + fl > 0.95;
+      grow[up] = fl > 0 ? Math.floor(3 * fl) : 0;
+    }
+    for (let y = 0; y < 64; y++) {
+      const wx = x + Math.round(2 * Math.sin((y + el / 25) / 3 + x / 6));
+      for (let up = 0; up < ups; up++) {
+        if (on[up] && (rageInEye(wx, y + up, lx, true, grow[up]) || rageInEye(wx, y + up, rx, false, grow[up]))) {
+          o.color(1); o.px(x, y);
+          break;
+        }
+      }
+      if (rageInEye(x, y, lx, true, 2) || rageInEye(x, y, rx, false, 2)) { o.color(0); o.px(x, y); } // contorno preto
+    }
   }
-  const sh = el > 1500 ? Math.round(Math.sin(now / 35)) : 0;   // treme de raiva
-  const y = Math.round(c) - RAGE_H / 2;
-  const lx = 64 - gap / 2 - eyeW + sh;
-  const rx = 64 + gap / 2 + sh;
   o.color(1);
-  o.rbox(lx, y, eyeW, RAGE_H, eyeR);
-  o.rbox(rx, y, eyeW, RAGE_H, eyeR);
-  if (fh > 0) {
-    o.box(lx, y, eyeW, eyeR);                        // topo direito, base das chamas
-    o.box(rx, y, eyeW, eyeR);
-    rageFlames(o, lx, y, fh, true, now);
-    rageFlames(o, rx, y, fh, false, now);
-  }
 }
 
-
+function rageFace(o, now, el) {
+  const sh = Math.round(Math.sin(now / 35)); // treme de raiva
+  const R = 100 * smooth((el - 300) / 1100);
+  const r = 100 * smooth((el - 2400) / 1000);
+  if (el > 300 && r < 98) rageBlast(o, el, R, r);
+  if (el < 2700) {
+    rageEyes(o, sh, R > 45 ? 0 : 1); // no meio do fogo os olhos ficam pretos
+  } else {
+    const k = smooth((el - 2700) / 700);
+    if (k > 0.01) rageAura(o, el, sh, k);
+    rageEyes(o, sh, 1);
+  }
+}
 
 // ---------- CHORAR: tempos (ms) e buraco ----------
 const CRY_RISE = 2500;
@@ -398,6 +439,137 @@ export class FaceView {
     o.present();
   }
 
+  // CARRO (FACE:19): estrada -> farois -> aquece o motor -> passa por ti no fumo (igual ao firmware)
+  carLine(x0, y0, x1, y1) {
+    const n = Math.floor(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))) + 1;
+    for (let i = 0; i <= n; i++) this.carPx(Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n));
+  }
+
+  carPx(x, y) {
+    if (x >= 0 && x < 128 && y >= 0 && y < 64) this.o.px(x, y);
+  }
+
+  carRoad(t, speed) {
+    this.carLine(0, 20, 127, 20);
+    for (const s of [-1, 1]) this.carLine(64 + s * 3, 20, 64 + s * 67, 63);
+    for (let i = 0; i < 4; i++) {
+      const z = ((t * speed) / 600 + i / 4) % 1;
+      const k = z * z, y = 20 + 43 * k, wd = 1 + Math.floor(3 * k);
+      for (let d = 0; d < wd; d++) {
+        const x = 64 - Math.floor(wd / 2) + d;
+        this.carLine(x, y, x, Math.min(63, y + 1 + 9 * k));
+      }
+    }
+  }
+
+  carEye(cx, cy, w, h, r, lid, side) {
+    r = Math.min(r, Math.min(w, h) / 2);
+    const left = cx - w / 2, top = cy - h / 2;
+    const xb = Math.min(127, Math.round(left + w) - 1);
+    for (let x = Math.max(0, Math.round(left)); x <= xb; x++) {
+      const px = x + 0.5 - left;
+      const d = px < r ? r - px : px > w - r ? px - (w - r) : 0;
+      const inset = r - Math.sqrt(Math.max(0, r * r - d * d));
+      let y0 = top + inset;
+      if (lid > 0) {
+        const f = Math.min(1, Math.max(0, px / w));
+        y0 = Math.max(y0, top + lid * h * (side < 0 ? 0.1 + 0.9 * f : 1 - 0.9 * f));
+      }
+      const b = Math.min(64, Math.round(top + h - inset));
+      for (let y = Math.max(0, Math.round(y0)); y < b; y++) this.o.px(x, y);
+    }
+  }
+
+  carPair(cx, cy, w, h, g, lid) {
+    const o = this.o;
+    const off = (g + w) / 2, rad = Math.max(2, w * 0.29);
+    for (const s of [-1, 1]) {
+      o.color(0);
+      this.carEye(cx + s * off, cy, w + 6, h + 6, 10, 0, s);
+      o.color(1);
+      this.carEye(cx + s * off, cy, w, h, rad, lid, s);
+    }
+  }
+
+  carPuff(fx, fy, fr) {
+    const o = this.o;
+    const x = Math.trunc(fx), y = Math.trunc(fy), r = Math.trunc(fr);
+    if (r <= 0) return;
+    for (let j = -r; j <= r; j++) {
+      const py = y + j;
+      if (py < 0 || py >= 64) continue;
+      for (let i = -r; i <= r; i++) {
+        const px = x + i, q = i * i + j * j;
+        if (q > r * r || px < 0 || px >= 128) continue;
+        const edge = q > (r - 2) * (r - 2);
+        let on = r < 9 || !edge ? ((px + py) & 1) === 0 : !(px & 1) && !(py & 1);
+        if (r > 15) on = !(px & 1) && !(py & 1);
+        if (r < 5) on = true;
+        if (on) o.px(px, py);
+        else if (!edge && r < 15) { o.color(0); o.px(px, py); o.color(1); }
+      }
+    }
+  }
+
+  carCloud(u, x, y, grow) {
+    for (let i = 0; i < 6; i++) {
+      const age = (u / 0.9 + i / 6) % 1;
+      const s = i & 1 ? -1 : 1;
+      this.carPuff(x + s * age * 20, y - (age * 14 * ((i % 3) + 1)) / 2, 2 + age * grow);
+    }
+  }
+
+  carFace(el) {
+    const t = el % 7000;
+    this.o.color(1);
+    if (t < 1800) {
+      const p = Math.pow(t / 1800, 1.8);
+      this.carRoad(t, 1);
+      const w = 3 + 25 * p;
+      this.carPair(64, 21 + 15 * p + 2 * Math.sin(t / 90) * p, w, w, 3 + 13 * p, 0);
+    } else if (t < 2600) {
+      this.carRoad(0, 1);
+      this.carPair(64, 34, 28, 28, 18, 0);
+      if (t > 2000 && (t < 2250 || t > 2400)) {
+        for (const s of [-1, 1]) {
+          const x = 64 + s * 23;
+          for (let k = -1; k <= 1; k++) {
+            const dx = s * 28 * 0.35 + k * 28 * 0.7;
+            for (let q = 0; q < 20; q += 3) {
+              const py = 34 + 28 * 0.62 + q, px = x + dx * (0.3 + q / 20);
+              if (py < 64) this.carLine(px, py, px + dx * 0.1, py + 1);
+            }
+          }
+        }
+      }
+    } else if (t < 4000) {
+      const u = (t - 2600) / 1000;
+      const j = (1 + 2.5 * u) * Math.sin(t / 20);
+      const k = smooth(u / 0.4);
+      this.carRoad(t, 0.3);
+      this.carCloud(u, 22, 54, 4 + 9 * k);
+      this.carCloud(u + 0.3, 106, 54, 4 + 9 * k);
+      this.carPair(64 + j, 35 + Math.abs(j) * 0.5, 28 + 2 * Math.sin(t / 55), 26 - 3 * k, 18, 0.45 * k);
+    } else if (t < 5100) {
+      const v = (t - 4000) / 1000;
+      const sc = 1 + 3 * v * v;
+      this.carRoad(t, 3);
+      for (let i = 0; i < 16; i++) this.carPuff((i * 37) % 128, 58 - (i % 4) * 8 - v * 6, 4 + v * 13);
+      if (sc < 3.4) this.carPair(64, 35 + v * v * 12, 28 * sc, 24 * sc, 18 * sc, 0.4);
+    } else {
+      const u = (t - 5100) / 1000;
+      if (u < 1) {
+        for (let i = 0; i < 22; i++) this.carPuff(((i * 29) % 128) + (i & 1 ? 1 : -1) * u * 90, ((i * 17) % 62) + 2 - u * 14, 15 * (1 - u));
+      }
+      if (u > 0.25) {
+        let h = 30;
+        const p = t % 1100;
+        if (p < 180) h = Math.max(3, Math.floor((30 * Math.abs(p - 90)) / 90));
+        this.carPair(64, 38, 28, h, 16, 0);
+      }
+    }
+  }
+
   drawExpr(expr, now, el = 0) {
     switch (expr) {
       case 'sleep':
@@ -432,6 +604,15 @@ export class FaceView {
         break;
       case 'confused':
         this.confusedFace(now, el);
+        break;
+      case 'cupid':
+        this.cupidFace(el);
+        break;
+      case 'puppy':
+        this.puppyFace(el);
+        break;
+      case 'car':
+        this.carFace(el);
         break;
       case 'rage':
         rageFace(this.o, now, el);
@@ -506,39 +687,53 @@ export class FaceView {
     }
   }
 
+  // PENSAR: balao de pensamento (?, peixe, coracao, nota) que acaba num visto (igual ao firmware)
   thinkFace(el) {
     const o = this.o;
-    const dy = Math.round(Math.sin(el / 400)) - 2;
-    const C = [[86, 16, 6], [94, 10, 8], [106, 8, 8], [116, 14, 8], [110, 21, 6], [98, 20, 6]];
+    el %= EXPR_DUR.think; // com a cara fixa, repete
     o.color(1);
-    for (const [x, y, r] of C) o.disc(x, y + dy, r);
-    o.color(0);
-    for (const [x, y, r] of C) o.disc(x, y + dy, r - 2);
-    o.color(1);
-    o.disc(80, 26 + dy, 3); o.disc(76, 30 + dy, 2);
-    const seg = Math.floor(el / 1500) % 3;
-    const t = el % 1500;
-    if (seg === 0) {
-      const n = Math.min(3, 1 + Math.floor(t / 380));
-      for (let i = 0; i < n; i++) o.disc(93 + i * 8, 15 + dy, 1);
-    } else if (seg === 1) {
-      const q = ['.###.', '#...#', '....#', '..##.', '..#..', '.....', '..#..'];
-      for (let j = 0; j < 7; j++) for (let i = 0; i < 5; i++) {
-        if (q[j][i] === '#') { o.px(97 + Math.round(i * 1.3), 14 + j + dy); o.px(98 + Math.round(i * 1.3), 14 + j + dy); }
+    const g = smooth(el / 900);
+    if (g > 0.15) o.disc(70, 34, 2);
+    if (g > 0.4) o.disc(78, 28, 3);
+    if (g > 0.7) { o.disc(90, 14, 11); o.disc(102, 11, 10); o.disc(113, 16, 9); o.disc(101, 19, 10); }
+    const line = (x0, y0, x1, y1) => {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let i = 0; i <= n; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / n), y = Math.round(y0 + ((y1 - y0) * i) / n);
+        for (let d = -1; d <= 1; d++) o.px(x, y + d);
       }
-    } else {
-      this.heart(101, 15 + dy, 1.1);
+    };
+    if (el >= 900) {
+      const k = el < 3700 ? Math.floor((el - 900) / 700) : 4;
+      o.color(0);
+      if (k === 0) {
+        const q = ['.####.', '##..##', '....##', '...##.', '..##..', '..##..', '......', '..##..', '..##..'];
+        for (let j = 0; j < q.length; j++) for (let i = 0; i < 6; i++) if (q[j][i] === '#') { o.px(97 + i, 9 + j); o.px(97 + i, 10 + j); }
+      } else if (k === 1) {
+        for (let y = -5; y <= 5; y++) for (let x = -8; x <= 8; x++) if ((x * x) / 64 + (y * y) / 25 <= 1.05) o.px(100 + x, 15 + y);
+        o.tri(106, 15, 113, 9, 113, 21);
+        o.color(1); o.disc(96, 13, 1);
+      } else if (k === 2) {
+        o.disc(98, 12, 4); o.disc(105, 12, 4); o.tri(94, 14, 110, 14, 102, 23);
+      } else if (k === 3) {
+        o.disc(98, 20, 3); o.box(100, 7, 2, 14); line(101, 8, 108, 11);
+      } else {
+        line(93, 15, 99, 21); line(99, 21, 110, 8);
+      }
+      o.color(1);
     }
-    let h = 26;
-    const ph = el % 3400;
-    if (ph < 140) h = 26 - Math.round(23 * Math.sin((ph / 140) * Math.PI));
-    const lx = 64 - gap / 2 - eyeW - 4;
-    const rx = 64 + gap / 2 - 4;
-    const y = 44 - Math.floor(h / 2);
-    const r = Math.min(eyeR, Math.floor(h / 2));
-    const hl = Math.max(2, h - 8);
-    o.rbox(lx, 44 - Math.floor(hl / 2), eyeW, hl, Math.min(eyeR, Math.floor(hl / 2)));
-    o.rbox(rx, y, eyeW, h, r);
+    if (el < 3700) {
+      let h = 22;
+      const ph = el % 2300;
+      if (ph < 180) h = Math.max(3, Math.floor((22 * Math.abs(ph - 90)) / 90));
+      this.eyePair(-14, 48, 24, h, 12);
+    } else {
+      for (const s of [-1, 1]) o.disc(50 + s * 18, 52, 11);
+      o.color(0);
+      for (const s of [-1, 1]) o.disc(50 + s * 18, 52, 6);
+      o.box(0, 53, 128, 11);
+      o.color(1);
+    }
   }
 
   curiousFace(now, el) {
@@ -596,54 +791,161 @@ export class FaceView {
     o.rbox(64 + ox + Math.floor(gp / 2), Math.round(cyy - h / 2), w, h, r);
   }
 
+  // BOCEJO: espreguica-se e tapa a boca com a mao (igual ao firmware)
+  yawnOval(cx, cy, rx, ry, y0, y1) {
+    if (rx < 1 || ry < 1) return;
+    for (let y = Math.max(y0, cy - ry); y <= Math.min(y1, cy + ry); y++) {
+      const f = (y - cy) / (ry + 0.5);
+      const dx = Math.floor(rx * Math.sqrt(Math.max(0, 1 - f * f)));
+      this.o.box(cx - dx, y, 2 * dx + 1, 1);
+    }
+  }
+
   yawnFace(el) {
     const o = this.o;
-    const t = el;
-    let h, ey;
-    if (t < 1000) { const e = smooth(t / 1000); h = 30 - Math.round(26 * e); ey = 40 - Math.round(12 * e); }
-    else if (t < 3100) { h = 4; ey = 28; }
-    else { const e = smooth((t - 3100) / 700); h = 4 + Math.round(22 * e); ey = 28 + Math.round(12 * e); }
-    this.eyePair(0, ey, eyeW, h, gap);
-    if (t >= 1000 && t < 3300) {
-      let m = smooth((t - 1000) / 900);
-      if (t > 2500) m *= 1 - smooth((t - 2500) / 700);
-      const mr = Math.round(10 * m);
-      if (mr >= 3) {
-        o.color(1); o.disc(64, 51, mr);
-        o.color(0); o.disc(64, 51, mr - 2); o.color(1);
+    const t = el % EXPR_DUR.yawn;
+    const k = smooth((t - 500) / 900) * (1 - smooth((t - 3600) / 600));
+    const ey = 38 - Math.floor(14 * k);
+    o.color(1);
+    if (k < 0.6) {
+      this.eyePair(0, ey, eyeW, Math.floor(30 * (1 - k * 1.4)), 16);
+    } else {
+      for (const s of [-1, 1]) {
+        for (let i = -14; i <= 14; i++) {
+          const f = i / 14;
+          const y = ey + 2 + Math.floor(8 * Math.sqrt(Math.max(0, 1 - f * f)));
+          o.box(64 + s * 24 + i, y - 3, 1, 4);
+        }
       }
     }
-    if (t > 2400 && t < 4400) {
-      const ty = 34 + Math.floor((t - 2400) / 70);
-      if (ty < 62) { o.disc(98, ty, 2); o.px(98, ty - 3); }
+    if (k > 0.05) {
+      const w = Math.floor(10 + 18 * k), h = Math.floor(3 + 24 * k), cy = 48;
+      const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
+      if (h < 3) o.box(64 - hw, cy, w, 2);
+      else {
+        this.yawnOval(64, cy, hw, hh, 0, 63);
+        if (h > 10) {
+          o.color(0); this.yawnOval(64, cy, hw - 3, hh - 3, 0, 63); o.color(1);
+          this.yawnOval(64, cy + hh - 3, hw - 7, 9, 0, cy + hh - 5);
+        }
+      }
+    }
+    if (t > 1700 && t < 4000) {
+      const p = smooth((t - 1700) / 400) * (1 - smooth((t - 3500) / 500));
+      const pat = t > 2200 && t < 3300 ? 3 * Math.sin(t / 90) : 0;
+      const y = 80 - 30 * p + pat;
+      [0, -3, -2, 1].forEach((d, i) => {
+        o.color(0); this.carEye(45 + i * 9 + 5.5, y - 8 + d + 11, 11, 22, 5, 0, 1);
+        o.color(1); this.carEye(46 + i * 9 + 4.5, y - 7 + d + 10, 9, 20, 4, 0, 1);
+      });
+      this.carEye(64, y + 12, 38, 20, 6, 0, 1);
+      this.carEye(85, y + 11, 18, 10, 5, 0, 1);
     }
   }
 
-  spiralEye(sx, sy, rmax, rot) {
+  // AMOR (FACE:3): o cupido acerta no coracao e os olhos viram coracoes (igual ao firmware)
+  cupidFace(el) {
     const o = this.o;
-    const amax = 6 * Math.PI;
-    const k = rmax / amax;
-    for (let a = 0.5; a < amax; a += 0.08) {
-      const rr = a * k;
-      const px = Math.round(sx + rr * Math.cos(a + rot));
-      const py = Math.round(sy + rr * Math.sin(a + rot));
-      o.px(px, py); o.px(px + 1, py); o.px(px, py + 1); o.px(px + 1, py + 1);
+    const t = el % 5000;
+    o.color(1);
+    const line = (a, b, c, d) => this.carLine(a, b, c, d);
+    if (t < 1600) {
+      const u = t / 1600;
+      const look = t < 900 ? -6 : Math.trunc(-6 + (12 * (t - 900)) / 700);
+      let h = 28;
+      const p = t % 1300;
+      if (p < 180) h = Math.max(3, Math.floor((28 * Math.abs(p - 90)) / 90));
+      this.eyePair(look, 44, 26, h, 18);
+      this.heart(64, 18, 2.0);
+      const x = -20 + u * 70, y = 28 - u * 12;
+      line(x - 22, y + 7, x, y); line(x - 22, y + 8, x, y + 1);
+      for (let i = 0; i <= 5; i++) line(x + 7, y - 2, x - 3 + i * 0.6, y - 3 + i * 1.6);
+      for (const k of [0, 4]) { line(x - 22 + k, y + 7, x - 27 + k, y + 3); line(x - 22 + k, y + 7, x - 25 + k, y + 12); }
+    } else {
+      const u = (t - 1600) / 1000;
+      const j = Math.round(5 * Math.exp(-u * 5) * Math.sin(u * 40));
+      const s = 2.3 * smooth(u / 0.25) * (1 + 0.12 * Math.exp(-(t % 600) / 90));
+      for (const i of [-1, 1]) this.heart(64 + i * 26 + j, 47, s);
+      this.heart(64 + j, 17, 2.0);
+      for (let d = 0; d < 2; d++) { line(31 + j, 27 + d, 54 + j, 19 + d); line(72 + j, 11 + d, 92 + j, 2 + d); }
+      for (let i = 0; i <= 7; i++) line(99 + j, 0, 89 + j + i * 0.4, i);
+      if (u < 0.5) {
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4, r = 14 + u * 60;
+          const hx = Math.trunc(64 + r * Math.cos(a) * 1.4), hy = Math.trunc(15 + r * Math.sin(a));
+          if (hx > 6 && hx < 122 && hy > 6 && hy < 58) this.heart(hx, hy, 0.6);
+        }
+      }
     }
   }
 
+  // TRISTE (FACE:5): olhinhos de cachorro, cheios de agua, e uma lagrima (igual ao firmware)
+  puppyFace(el) {
+    const o = this.o;
+    const t = el % 6000;
+    const k = smooth(t / 900);
+    const j = t > 1500 ? Math.round(Math.sin(t / 45) * k) : 0;
+    const w = 28 + 8 * k, h = 30 + 10 * k;
+    for (const s of [-1, 1]) {
+      const x = 64 + s * (10 + w / 2) + j, y = 34;
+      o.color(1);
+      this.carEye(x, y, w, h, 8, 0, s);
+      const xo = Math.trunc(x + s * (w / 2 + 2)), xi = Math.trunc(x - s * (w / 2 + 2)), top = Math.trunc(y - h / 2);
+      o.color(0);
+      o.tri(xi, top - 3, xo, top - 3, xo, top - 3 + Math.floor(14 * k));
+      if (k > 0.5) {
+        o.disc(Math.trunc(x) - 6, y - 5, 6);
+        o.disc(Math.trunc(x) + 7, y + 9, 3);
+        o.disc(Math.trunc(x + 5 + Math.sin(t / 100 + s) * 1.5), y - 9, 2);
+      }
+      o.color(1);
+    }
+    if (t > 2000) {
+      o.color(0);
+      for (let x = 10; x < 118; x++) {
+        const y = Math.trunc(47 + 2 * Math.sin(x / 4 + t / 120));
+        this.carPx(x, y); this.carPx(x, y + 1);
+      }
+      o.color(1);
+    }
+    if (t > 3400) {
+      const u = (t - 3400) / 1000;
+      const y = Math.trunc(48 + u * u * 14), r = Math.trunc(2 + Math.min(2, u * 3));
+      if (y < 60) { o.disc(100, y, r); o.tri(100 - r, y, 100 + r + 1, y, 100, y - Math.trunc(r * 2.4)); }
+    }
+  }
+
+  dot2(x, y) {
+    if (x >= 0 && x < 127 && y >= 0 && y < 63) this.o.box(x, y, 2, 2);
+  }
+
+  // TONTO: espiral de hipnose no ecra todo -> olhos a cambalear -> volta ao normal (igual ao firmware)
   dizzyFace(now, el) {
     const o = this.o;
-    const e = smooth(el / 400);
-    const wob = Math.round(3 * Math.sin(now / 250));
-    const rot = now / 160;
-    this.spiralEye(40 + wob, 40, 14 * e, rot);
-    this.spiralEye(88 + wob, 40, 14 * e, rot);
-    for (let i = 0; i < 3; i++) {
-      const a = now / 300 + i * 2.094;
-      const sx = 64 + Math.round(38 * Math.cos(a));
-      const sy = 9 + Math.round(5 * Math.sin(a));
-      o.px(sx, sy);
-      for (let d = 1; d <= 2; d++) { o.px(sx - d, sy); o.px(sx + d, sy); o.px(sx, sy - d); o.px(sx, sy + d); }
+    el %= EXPR_DUR.dizzy; // com a cara fixa, repete
+    o.color(1);
+    if (el < 3300) {
+      const rot = el / 110;
+      let th = 0.3;
+      while (th < 29.4) {
+        const r = th * 2.6;
+        this.dot2(Math.round(64 + r * Math.cos(th - rot) * 1.25), Math.round(32 + r * Math.sin(th - rot)));
+        th += 1.1 / Math.max(r, 3);
+      }
+      return;
+    }
+    const w = 1 - smooth((el - 3300) / 1500);
+    for (let i = 0; i < 2; i++) {
+      const ph = i * Math.PI;
+      const x = Math.round(64 + (i ? 23 : -23) + 9 * w * Math.sin(el / 120 + ph));
+      const y = Math.round(36 + 8 * w * Math.cos(el / 150 + ph));
+      o.disc(x, y, 13);
+      o.color(0);
+      for (let a = 0; a < 15; a += 0.12) {
+        const r = a * 0.75 * w;
+        if (w > 0.15 && r < 11) this.dot2(Math.round(x + r * Math.cos(a - el / 90)), Math.round(y + r * Math.sin(a - el / 90)));
+      }
+      o.color(1);
     }
   }
 
@@ -766,27 +1068,55 @@ export class FaceView {
     this.cryHole(Math.round(10 * smooth(p * 4)), el);
   }
 
+  // SURPRESA: encolhe a pontinhos e rebenta em grande, com "!!" e linhas de choque (igual ao firmware)
+  bang(x, y) {
+    const o = this.o;
+    o.tri(x - 4, y, x + 5, y, x + 1, y + 11);
+    o.tri(x - 4, y, x + 1, y + 11, x - 1, y + 11);
+    o.box(x - 2, y + 14, 5, 5);
+  }
+
   surpriseFace(now, el) {
     const o = this.o;
-    const sc = easeOutBack(el / 280);
-    const w = Math.round(40 * sc), h = Math.round(42 * sc);
-    if (w < 6 || h < 6) return;
-    const sh = el > 350 ? Math.round(Math.sin(now / 40)) : 0;
-    this.eyePair(sh, 26, w, h, 8);
-    const ps = 14 - Math.round(8 * smooth(el / 300));
-    const pj = el > 350 ? Math.round(Math.sin(now / 55)) : 0;
-    const lx = 64 + sh - 4 - w;
-    const rx = 64 + sh + 4;
-    o.color(0);
-    o.rbox(lx + Math.floor(w / 2) - Math.floor(ps / 2) + pj, 26 - Math.floor(ps / 2), ps, ps, Math.floor(ps / 2));
-    o.rbox(rx + Math.floor(w / 2) - Math.floor(ps / 2) + pj, 26 - Math.floor(ps / 2), ps, ps, Math.floor(ps / 2));
+    el %= EXPR_DUR.surprise; // com a cara fixa, repete
     o.color(1);
-    if (el > 150) {
-      const mr = Math.round(7 * easeOutBack((el - 150) / 250));
-      if (mr >= 3) {
-        o.disc(64 + sh, 56, mr);
-        o.color(0); o.disc(64 + sh, 56, mr - 2); o.color(1);
+    if (el < 900) { this.eyePair(0, CY, eyeW, eyeH, gap); return; }
+    if (el < 1700) {
+      const p = smooth((el - 900) / 300);
+      this.eyePair(0, CY, eyeW - Math.floor(22 * p), eyeH - Math.floor(24 * p), gap + Math.floor(20 * p));
+      if (el > 1100) {
+        const n = Math.floor((el - 1100) / 180);
+        for (let i = 0; i < n && i < 3; i++) o.disc(54 + i * 10, 16, 2);
       }
+      return;
+    }
+    const u = el - 1700;
+    const k = easeOutBack(u / 250);
+    const out = 1 - smooth((el - 3900) / 500);
+    const j = Math.round(2 * Math.sin(el / 25) * Math.max(0, 1 - u / 1200));
+    if (out > 0) {
+      for (let i = 0; i < 24; i++) {
+        const a = (i * Math.PI) / 12;
+        const r0 = 50 + 8 * ((i + Math.floor(el / 80)) % 3);
+        const x0 = 64 + r0 * Math.cos(a) * 1.25, y0 = 36 + r0 * Math.sin(a) * 0.72;
+        const x1 = 64 + 90 * Math.cos(a), y1 = 36 + 90 * Math.sin(a);
+        for (let s = 0; s <= 45; s++) {
+          const x = Math.round(x0 + ((x1 - x0) * s) / 45), y = Math.round(y0 + ((y1 - y0) * s) / 45);
+          if (x >= 0 && x < 128 && y >= 0 && y < 64) o.px(x, y);
+        }
+      }
+    }
+    const w = eyeW + Math.floor(10 * k * out), h = eyeH + Math.floor(10 * k * out);
+    this.eyePair(j, 44, w, h, 12);
+    const pr = out > 0 ? Math.floor(14 - 10 * smooth(u / 300)) : 0;
+    if (pr > 0) {
+      o.color(0);
+      for (let s = -1; s <= 1; s += 2) o.disc(64 + j + s * (6 + Math.floor(w / 2)), 44, pr);
+      o.color(1);
+    }
+    if (out > 0.5) {
+      this.bang(58 + j, 2 + Math.round(2 * Math.sin(el / 90)));
+      this.bang(70 + j, 2 + Math.round(2 * Math.cos(el / 90)));
     }
   }
 
@@ -814,39 +1144,73 @@ export class FaceView {
     }
   }
 
+  // IDEIA: engrenagens aceleram e encravam, clarao, e sai a lampada (igual ao firmware)
+  ideaGear(x, y, r, n, rot) {
+    const o = this.o;
+    for (let i = 0; i < n; i++) {
+      const a = rot + (i * 6.28318) / n;
+      const c = Math.cos(a), s = Math.sin(a);
+      const ax = x + Math.round(-s * 2), ay = y + Math.round(c * 2);
+      const bx = x - Math.round(-s * 2), by = y - Math.round(c * 2);
+      const ox = Math.round(c * (r + 4)), oy = Math.round(s * (r + 4));
+      o.tri(ax, ay, bx, by, ax + ox, ay + oy);
+      o.tri(bx, by, bx + ox, by + oy, ax + ox, ay + oy);
+    }
+    o.disc(x, y, r);
+    o.color(0); o.disc(x, y, Math.floor(r / 2)); o.color(1);
+    o.disc(x, y, 1);
+  }
+
+  ideaBulb(x, y, r) {
+    if (r < 3) return;
+    const o = this.o;
+    o.disc(x, y, r);
+    o.box(x - Math.floor(r / 2), y + r - 1, r + 1, Math.floor(r / 2) + 2);
+    o.color(0);
+    o.hline(x - Math.floor(r / 2), y + r + Math.floor(r / 4), r + 1);
+    const k = Math.max(1, Math.floor((r * 3) / 8));
+    const k3 = Math.floor(k / 3);
+    o.line(x - k, y + k, x - k, y - 1);
+    o.line(x - k, y - 1, x - k3, y + k - 1);
+    o.line(x - k3, y + k - 1, x + k3, y - 1);
+    o.line(x + k3, y - 1, x + k, y + k);
+    o.color(1);
+  }
+
   ideaFace(now, el) {
     const o = this.o;
-    const e = smooth(el / 400);
-    const h = 26 + Math.round(6 * e);
-    this.eyePair(0, 47, eyeW, h, gap);
-    if (el > 500) {
-      const bp = easeOutBack((el - 500) / 300);
-      const r = Math.round(8 * bp);
-      const bx = 64, by = 13;
-      if (r > 1) {
-        const lit = el > 800;
-        o.color(1);
-        o.disc(bx, by, r);
-        o.rbox(bx - 4, by + r - 1, 8, 6, 1);
-        o.color(0);
-        o.line(bx - 4, by + r + 1, bx + 3, by + r + 1);
-        if (!lit) o.disc(bx, by, r - 2);
-        else {
-          o.line(bx - 3, by + 3, bx - 3, by - 1);
-          o.line(bx - 3, by - 1, bx - 1, by + 2);
-          o.line(bx - 1, by + 2, bx + 1, by - 1);
-          o.line(bx + 1, by - 1, bx + 3, by + 3);
-        }
-        o.color(1);
-        if (lit && Math.floor(el / 180) % 2 === 0) {
-          for (let k = 0; k < 5; k++) {
-            const a = Math.PI + k * 0.7854;
-            o.line(bx + Math.round(Math.cos(a) * (r + 3)), by + Math.round(Math.sin(a) * (r + 3)),
-                   bx + Math.round(Math.cos(a) * (r + 7)), by + Math.round(Math.sin(a) * (r + 7)));
-          }
-        }
+    o.color(1);
+    if (el < 3000) {
+      const a = el < 2500
+        ? el / 600 + (el / 1100) ** 3
+        : 2500 / 600 + (2500 / 1100) ** 3 + 0.08 * Math.sin(el / 25);
+      const sh = el > 2500 ? Math.round(2 * Math.sin(el / 30)) : 0;
+      this.ideaGear(46 + sh, 14, 8, 8, a);
+      this.ideaGear(69 + sh, 11, 6, 7, -a * 1.3 + 0.2);
+      this.ideaGear(87 + sh, 17, 5, 6, a * 1.6);
+      const sq = smooth((el - 1800) / 600);
+      this.eyePair(sh, 48, eyeW, 24 - Math.floor(16 * sq), gap);
+      if (el > 2500) {
+        for (let i = 0; i < 3; i++) o.disc(104 + i * 6, 30 - (Math.floor((el - 2500) / 40) % 14) - i * 3, 2);
+      }
+      return;
+    }
+    const u = el - 3000;
+    if (u < 200) { // clarao
+      o.box(0, 0, 128, 64);
+      o.color(0); this.eyePair(0, 46, 30, 30, 14); o.color(1);
+      return;
+    }
+    this.ideaBulb(64, 14, Math.round(11 * easeOutBack((u - 200) / 350)));
+    if (u > 500) {
+      for (let i = 0; i < 8; i++) {
+        const a = u / 500 + i * 0.7854;
+        o.line(64 + Math.round(Math.cos(a) * 15), Math.max(0, 14 + Math.round(Math.sin(a) * 15)),
+               64 + Math.round(Math.cos(a) * 21), Math.max(0, 14 + Math.round(Math.sin(a) * 21)));
       }
     }
+    const amp = Math.max(0, 1 - u / 1500);
+    this.eyePair(0, 48 - Math.floor(3 * Math.abs(Math.sin(u / 200)) * amp), eyeW, 28, gap);
   }
 
   note(x, y) {

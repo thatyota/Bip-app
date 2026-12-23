@@ -334,9 +334,9 @@ cosmo.onMessage = (cmd, val) => {
 const FACES = [
   { sel: 1, label: 'NORMAL', expr: 'normal' },
   { sel: 2, label: 'KAWAII', expr: 'kawaii' },
-  { sel: 3, label: 'AMOR', expr: 'love' },
+  { sel: 3, label: 'AMOR', expr: 'cupid' },
   { sel: 4, label: 'ZANGADO', expr: 'angry' },
-  { sel: 5, label: 'TRISTE', expr: 'sad' },
+  { sel: 5, label: 'TRISTE', expr: 'puppy' },
   { sel: 6, label: 'DORMIR', expr: 'sleep' },
   { sel: 7, label: 'PENSAR', expr: 'think' },
   { sel: 8, label: 'CURIOSO', expr: 'curious' },
@@ -350,6 +350,7 @@ const FACES = [
   { sel: 16, label: 'CONFUSO', expr: 'confused' },
   { sel: 17, label: 'RAGE', expr: 'rage' },
   { sel: 18, label: 'A OUVIR', expr: 'track' },
+  { sel: 19, label: 'CARRO', expr: 'car' },
 ];
 
 function buildFaces() {

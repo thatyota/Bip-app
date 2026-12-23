@@ -14,7 +14,7 @@ const RAND_KINDS = ['sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry
 const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 1500, surprise: 700, music: 3000, idea: 1800, confused: 1500, rage: 2600 };
 export const ANIM_MS = { feed: 2600, victory: 3400, defeat: 3200 };
 // FACE:n do firmware -> expressao
-export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
+export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage', 'track'];
 // MOOD:n do firmware -> expressao
 export const FACE_BY_MOOD = ['normal', 'kawaii', 'sad', 'angry', 'love', 'hungry'];
 
@@ -453,6 +453,14 @@ export class FaceView {
       case 'hungry':
         this.hungry(now);
         break;
+      case 'track': // FACE:18: miniatura com nota e linhas de texto; no ecra principal sao os olhos normais
+        if (this.fixed) {
+          this.note(62, 24);
+          this.o.box(30, 36, 68, 4);
+          this.o.box(40, 46, 48, 4);
+          break;
+        }
+      // eslint-disable-next-line no-fallthrough
       default: {
         const squash = 1 - smooth(this.kp / 0.35);
         const bob = this.kState === 'hold' ? Math.round(Math.sin(now / 120)) : 0;

@@ -349,6 +349,7 @@ const FACES = [
   { sel: 15, label: 'IDEIA', expr: 'idea' },
   { sel: 16, label: 'CONFUSO', expr: 'confused' },
   { sel: 17, label: 'RAGE', expr: 'rage' },
+  { sel: 18, label: 'A OUVIR', expr: 'track' },
 ];
 
 function buildFaces() {

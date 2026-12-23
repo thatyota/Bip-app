@@ -134,6 +134,7 @@ function showName() {
 $('nameOk').addEventListener('click', () => {
   name = clampName($('nameInput').value) || 'Cosmo';
   store.set('name', name);
+  store.set('namePending', cosmo.connected ? '0' : '1'); // mudado sem ligacao: envia depois
   cosmo.send('NAME:' + name);
   goHome();
 });
@@ -288,7 +289,11 @@ cosmo.onMessage = (cmd, val) => {
     case 'NAME':
       if (!synced.name) {
         synced.name = true;
-        if (name && name !== val) { cosmo.send('NAME:' + name); break; }
+        // so impoe o nome da app se foi mudado sem ligacao, ou se o Cosmo ainda nao tem nome;
+        // caso contrario mostra o nome que esta guardado no Cosmo
+        const push = store.get('namePending') === '1' || !val || val === 'Cosmo';
+        store.set('namePending', '0');
+        if (push && name && name !== val) { cosmo.send('NAME:' + name); break; }
       }
       name = val || name;
       store.set('name', name);

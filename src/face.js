@@ -8,10 +8,10 @@ const gap = 16;
 const CY = 40;
 const CORNERS = [[-24, -9], [24, -9], [-24, 8], [24, 8]];
 
-const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 4500, dizzy: 5000, cry: 5500, surprise: 3500, music: 12000, idea: 4500, confused: 7000, rage: 5000 };
+const EXPR_DUR = { sleep: 6500, think: 6000, curious: 7000, tetris: 40000, yawn: 4500, dizzy: 5000, cry: 10500, surprise: 3500, music: 12000, idea: 4500, confused: 7000, rage: 5000 };
 const RAND_KINDS = ['sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
 // instante (ms) mostrado nas miniaturas do menu
-const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 3500, surprise: 700, music: 3000, idea: 1800, confused: 1500, rage: 2600 };
+const THUMB_EL = { tetris: 5000, yawn: 1900, dizzy: 1500, cry: 1500, surprise: 700, music: 3000, idea: 1800, confused: 1500, rage: 2600 };
 export const ANIM_MS = { feed: 2600, victory: 3400, defeat: 3200 };
 // FACE:n do firmware -> expressao
 export const FACE_BY_SEL = [null, 'normal', 'kawaii', 'love', 'angry', 'sad', 'sleep', 'think', 'curious', 'tetris', 'yawn', 'dizzy', 'cry', 'surprise', 'music', 'idea', 'confused', 'rage'];
@@ -80,6 +80,19 @@ function rageFace(o, now, el) {
 }
 
 
+
+// ---------- CHORAR: tempos (ms) e buraco ----------
+const CRY_RISE = 2500;
+const CRY_DRAIN = 6500;
+const CRY_END = 9200;
+const HOLE_X = 64, HOLE_Y = 36;
+function cryInEye(x, y, ex) { // olho 28x26, topo em y=23, raio 8
+  const px = x - ex, py = y - 23;
+  if (px < 0 || py < 0 || px >= eyeW || py >= 26) return false;
+  const dx = px < eyeR ? eyeR - px : Math.max(0, px - (eyeW - 1 - eyeR));
+  const dy = py < eyeR ? eyeR - py : Math.max(0, py - (25 - eyeR));
+  return dx * dx + dy * dy <= eyeR * eyeR;
+}
 
 // ---------- Tetris (o Cosmo joga sozinho; igual ao firmware) ----------
 const TET_W = 10, TET_H = 12, TET_X0 = 44, TET_Y0 = 15, TET_TICK = 55;
@@ -626,9 +639,28 @@ export class FaceView {
     }
   }
 
+  // chora -> as lagrimas enchem o ecra -> um buraco suga tudo -> volta a si (igual ao firmware)
   cryFace(now, el) {
-    const o = this.o;
+    el %= EXPR_DUR.cry; // com a cara fixa, repete
     const sh = Math.round(Math.sin(now / 45));
+    if (el < CRY_DRAIN) {
+      this.cryWeep(now, el, sh);
+      if (el > CRY_RISE) this.cryFlood(now, el, sh);
+    } else if (el < CRY_END) {
+      this.cryDrain(el);
+    } else {
+      const t = el - CRY_END;
+      this.cryHole(Math.round(10 * (1 - smooth(t / 500))), el); // o buraco fecha
+      if (t > 400) { // os olhos voltam
+        let h = Math.round(eyeH * easeOutBack((t - 400) / 400));
+        if (t > 900 && t < 1040) h = 3; // pisca, aliviado
+        if (h >= 2) this.eyePair(0, CY, eyeW, h, gap);
+      }
+    }
+  }
+
+  cryWeep(now, el, sh) {
+    const o = this.o;
     const ey = 36, h = 26;
     this.eyePair(sh, ey, eyeW, h, gap);
     const lx = 64 + sh - gap / 2 - eyeW;
@@ -647,8 +679,83 @@ export class FaceView {
         o.disc(px, yy, 2); o.px(px, yy - 3);
       }
     }
-    const pw = Math.min(110, 10 + Math.floor(el / 40));
-    o.rbox(64 - Math.floor(pw / 2), 61, pw, 3, 1);
+    const pw = Math.min(128, 10 + Math.floor(el / 20)); // poca a crescer
+    o.box(64 - Math.floor(pw / 2), 61, pw, 3);
+  }
+
+  cryFlood(now, el, sh) {
+    const o = this.o;
+    const level = 68 - 76 * smooth((el - CRY_RISE) / 3000);
+    const lx = 64 + sh - gap / 2 - eyeW;
+    const rx = 64 + sh + gap / 2;
+    for (let x = 0; x < 128; x++) {
+      const wave = 2.2 * Math.sin(x / 9 + now / 180) + 1.2 * Math.sin(x / 5 - now / 130);
+      const top = Math.max(0, Math.min(64, Math.round(level + wave)));
+      if (top >= 64) continue;
+      o.color(1);
+      o.box(x, top, 1, 64 - top);
+      o.color(0); // olhos debaixo de agua ficam pretos
+      for (let y = Math.max(top + 1, 23); y < 49; y++) {
+        if (cryInEye(x, y, lx) || cryInEye(x, y, rx)) o.px(x, y);
+      }
+    }
+    o.color(0); // bolhas
+    for (let i = 0; i < 7; i++) {
+      const bx = (i * 41 + 9) % 124 + 2;
+      const by = 66 - ((Math.floor(now / 28) + i * 23) % 70);
+      const r = 1 + (i % 3);
+      if (by - r > level + 4 && by - r >= 0 && by + r < 64) {
+        for (let a = 0; a < 6.28; a += 0.35) o.px(bx + Math.round(r * Math.cos(a)), by + Math.round(r * Math.sin(a)));
+      }
+    }
+    o.color(1);
+  }
+
+  cryHole(r, el) {
+    if (r < 2) return;
+    const o = this.o;
+    o.color(0);
+    o.disc(HOLE_X, HOLE_Y, r + 2);
+    o.color(1);
+    for (let a = 0; a < 6.28; a += 0.08) o.px(HOLE_X + Math.round(r * Math.cos(a)), HOLE_Y + Math.round(r * Math.sin(a)));
+    for (let i = 0; i < 6; i++) {
+      const a = el / 90 + i * 1.047;
+      const rr = r * (0.25 + 0.1 * i);
+      o.px(HOLE_X + Math.round(Math.cos(a) * rr), HOLE_Y + Math.round(Math.sin(a) * rr));
+    }
+  }
+
+  cryDrain(el) {
+    const o = this.o;
+    const p = (el - CRY_DRAIN) / (CRY_END - CRY_DRAIN);
+    const R = 112 * (1 - smooth(p)); // raio de agua que sobra
+    const t = el * 0.012;
+    o.color(1);
+    for (let y = 0; y < 64; y += 2) {
+      for (let x = 0; x < 128; x += 2) {
+        const dx = x + 1 - HOLE_X, dy = y + 1 - HOLE_Y;
+        const d = Math.hypot(dx, dy);
+        const a = 3 * Math.atan2(dy, dx);
+        if (d >= R * (1 + 0.28 * Math.sin(a + d * 0.147 - t))) continue; // bracos em espiral
+        if (Math.sin(a + d * 0.22 - t) > 0.82) continue; // riscos do remoinho
+        o.box(x, y, 2, 2);
+      }
+    }
+    // os olhos tambem vao pelo buraco abaixo, a rodar
+    const q = smooth(p * 1.4);
+    const sc = 1 - q;
+    const w = Math.round(eyeW * sc), h = Math.round(26 * sc);
+    o.color(0);
+    for (let s = -1; s <= 1; s += 2) {
+      const cx = HOLE_X + Math.round(s * 22 * sc * Math.cos(q * 4));
+      const cy = HOLE_Y + Math.round(s * 22 * sc * Math.sin(q * 4));
+      if (w >= 2 && h >= 2) {
+        o.rbox(cx - Math.floor(w / 2), cy - Math.floor(h / 2), w, h,
+               Math.min(eyeR, Math.floor((Math.min(w, h) - 1) / 2)));
+      }
+    }
+    o.color(1);
+    this.cryHole(Math.round(10 * smooth(p * 4)), el);
   }
 
   surpriseFace(now, el) {
